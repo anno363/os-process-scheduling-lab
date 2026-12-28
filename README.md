@@ -6,7 +6,6 @@
 
 - **在线演示**：<https://anno363.github.io/os-process-scheduling-lab/>
 - **GitHub 仓库**：<https://github.com/anno363/os-process-scheduling-lab>
-- **当前提交**：`3c0335ea7b70668b95803f6dbe11d0b209d08d73`
 
 ![实验台界面](docs/screenshot-demo.png)
 
