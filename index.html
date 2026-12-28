@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="操作系统原理题目一：FCFS、非抢占 SJF 与 RR 进程调度策略的可交互模拟、对照实验与指标验证。"
+    />
+    <title>进程调度策略的比较与验证 · OS Scheduling Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M15 18h34v8H39v22h-8V26H15z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="scheduler.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#demo">跳到实验台</a>
+
+    <header class="hero">
+      <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="#top">
+          <span class="brand-mark">OS</span>
+          <span class="brand-copy">
+            <strong>Scheduling Lab</strong>
+            <small>进程调度策略实验台</small>
+          </span>
+        </a>
+        <div class="nav-links">
+          <a href="#demo">实验台</a>
+          <a href="#results">运行结果</a>
+          <a href="#compare">算法对比</a>
+          <a href="#method">规则与指标</a>
+        </div>
+      </nav>
+
+      <div class="hero-inner" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">操作系统原理 · 课内实践 · 题目一</p>
+          <h1>进程调度策略的<br /><em>比较与验证</em></h1>
+          <p class="hero-lead">
+            在同一个单 CPU 离散时间模型里，对照 FCFS、非抢占 SJF 与 RR。
+            修改一个到达时间或时间片，观察执行顺序、等待时间与响应时间如何一起变化。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#demo">开始实验</a>
+            <a class="button ghost" href="#method">查看规则与证据</a>
+          </div>
+          <div class="hero-stats" aria-label="项目数据">
+            <div><strong>3</strong><span>种调度算法</span></div>
+            <div><strong>4</strong><span>组内置案例</span></div>
+            <div><strong>16</strong><span>组独立核对结果</span></div>
+          </div>
+        </div>
+
+        <aside class="hero-board" aria-label="事件顺序说明">
+          <div class="board-top">
+            <span class="dot"></span>
+            <span>single-cpu / discrete-time</span>
+            <span class="board-badge">t ∈ ℤ</span>
+          </div>
+          <div class="board-rule">
+            <span class="rule-index">01</span>
+            <div>
+              <strong>到达即入队</strong>
+              <p>所有进程只在整数到达时刻进入就绪队列。</p>
+            </div>
+          </div>
+          <div class="board-rule">
+            <span class="rule-index">02</span>
+            <div>
+              <strong>同刻先到先服务</strong>
+              <p>FCFS 同到达按输入顺序；SJF 同执行时间按到达时间再按输入顺序。</p>
+            </div>
+          </div>
+          <div class="board-rule highlighted">
+            <span class="rule-index">03</span>
+            <div>
+              <strong>RR 的关键同刻规则</strong>
+              <p>时间片到期与新进程到达同时发生：新进程先入队，当前进程再回到队尾。</p>
+            </div>
+          </div>
+          <div class="board-footer">
+            <span>无 I/O</span><span>无切换开销</span><span>3—6 个进程</span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="demo">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Interactive lab</p>
+            <h2>实验台</h2>
+          </div>
+          <p class="section-intro">
+            选择内置负载或直接修改进程表。运行后可以查看时间轨迹、逐进程指标以及三种算法的同输入对比。
+          </p>
+        </div>
+
+        <div class="workspace-grid">
+          <aside class="panel control-panel">
+            <div class="panel-heading">
+              <h3>案例与参数</h3>
+              <span class="panel-tag">步骤 1</span>
+            </div>
+
+            <label class="field">
+              <span>内置案例</span>
+              <select id="caseSelect"></select>
+            </label>
+
+            <div class="case-card">
+              <div class="case-card-top">
+                <span class="pill" id="caseCategory"></span>
+                <span class="case-id" id="caseId"></span>
+              </div>
+              <h3 id="caseName"></h3>
+              <p id="caseDesc"></p>
+              <p class="case-focus" id="caseFocus"></p>
+            </div>
+
+            <label class="field">
+              <span>调度算法</span>
+              <select id="algorithmSelect"></select>
+            </label>
+
+            <label class="field" id="quantumField">
+              <span>RR 时间片 <small>（正整数）</small></span>
+              <input id="quantumInput" type="number" min="1" step="1" value="2" />
+            </label>
+
+            <div class="action-row">
+              <button class="button primary" id="runBtn" type="button">运行调度</button>
+              <button class="button secondary" id="resetBtn" type="button">重置</button>
+            </div>
+
+            <details class="rules-card">
+              <summary>查看统一事件规则</summary>
+              <ul>
+                <li>每个进程只有一段 CPU 执行时间，到达时间为非负整数，执行时间与时间片为正整数。</li>
+                <li>FCFS：到达早者先运行；到达相同按输入顺序。</li>
+                <li>非抢占 SJF：执行时间短者先运行；执行时间相同按到达时间，再相同按输入顺序。</li>
+                <li>RR：时间片到期与新进程到达同时发生时，先接纳新到达进程，再把当前进程放回队尾。</li>
+                <li>当前进程恰好完成时不再放回就绪队列；新进程到达不会抢占非抢占算法中的当前进程。</li>
+              </ul>
+            </details>
+          </aside>
+
+          <section class="panel input-panel" aria-labelledby="input-title">
+            <div class="panel-heading">
+              <div>
+                <h3 id="input-title">进程表</h3>
+                <p class="panel-subtitle">每例 3—6 个进程，可直接编辑</p>
+              </div>
+              <span class="count-badge" id="processCount">0 / 6</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table process-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">进程名</th>
+                    <th scope="col">到达时间</th>
+                    <th scope="col">执行时间</th>
+                    <th scope="col"><span class="sr-only">操作</span></th>
+                  </tr>
+                </thead>
+                <tbody id="processBody"></tbody>
+              </table>
+            </div>
+
+            <button class="button dashed" id="addBtn" type="button">＋ 添加进程</button>
+
+            <div class="action-row secondary-row">
+              <button class="button secondary" id="saveInputBtn" type="button">保存输入</button>
+              <button class="button secondary" id="saveResultBtn" type="button">保存结果</button>
+            </div>
+
+            <p class="hint">
+              保存会导出 JSON 文件。输入包含进程表、算法和时间片；结果包含逐进程指标与时间轨迹。
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <section class="section results-section" id="results">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Result</p>
+            <h2>运行结果</h2>
+          </div>
+          <p class="section-intro" id="resultHeading">
+            时间轨迹、逐进程指标与汇总统计会在这里显示。
+          </p>
+        </div>
+
+        <div class="empty-state" id="resultEmpty">
+          <span class="empty-icon">▶</span>
+          <div>
+            <strong>还没有运行结果</strong>
+            <p>在实验台点击“运行调度”，查看当前案例在所选算法下的表现。</p>
+          </div>
+        </div>
+
+        <div id="resultContent" hidden>
+          <div class="summary-grid" id="summaryGrid"></div>
+
+          <div class="panel result-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>时间轨迹</h3>
+                <p class="panel-subtitle" id="resultMeta"></p>
+              </div>
+              <span class="panel-tag" id="resultAlgorithm"></span>
+            </div>
+
+            <div class="legend" id="legend" aria-label="进程颜色图例"></div>
+
+            <div class="gantt-scroll">
+              <div class="gantt" id="gantt" role="img" aria-label="调度时间轨迹"></div>
+            </div>
+
+            <div class="segment-list" id="segmentList" aria-label="时间片段"></div>
+
+            <details class="segment-details">
+              <summary>查看原始时间片段</summary>
+              <div class="table-wrap">
+                <table class="data-table compact-table" id="segmentTable"></table>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel metric-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>逐进程指标</h3>
+                <p class="panel-subtitle">首次运行、完成、响应、周转与等待时间</p>
+              </div>
+              <span class="panel-tag">单位：时间单位</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table metric-table" id="metricsTable"></table>
+            </div>
+
+            <div class="formula-note">
+              <span><strong>响应时间</strong> = 首次运行 − 到达</span>
+              <span><strong>周转时间</strong> = 完成 − 到达</span>
+              <span><strong>等待时间</strong> = 周转 − 执行</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section compare-section" id="compare">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Same input, different policies</p>
+            <h2>三种算法同输入对比</h2>
+          </div>
+          <p class="section-intro">
+            使用当前进程表，同时比较 FCFS、SJF 和两个 RR 时间片。重点观察：平均等待时间更短的方案，是否让每个进程都更好？
+          </p>
+        </div>
+
+        <div class="panel compare-panel">
+          <div class="compare-controls">
+            <label class="field compact-field">
+              <span>RR 时间片 1</span>
+              <input id="compareQ1" type="number" min="1" step="1" value="2" />
+            </label>
+            <label class="field compact-field">
+              <span>RR 时间片 2</span>
+              <input id="compareQ2" type="number" min="1" step="1" value="3" />
+            </label>
+            <button class="button primary" id="compareBtn" type="button">生成对比</button>
+          </div>
+
+          <div class="empty-state compare-empty" id="compareEmpty">
+            <span class="empty-icon">⇄</span>
+            <div>
+              <strong>等待生成对比</strong>
+              <p>点击“生成对比”，同一组进程会分别运行 FCFS、SJF、RR(q1) 和 RR(q2)。</p>
+            </div>
+          </div>
+
+          <div id="compareContent" hidden>
+            <div class="bar-grid">
+              <div class="bar-card">
+                <h4>平均等待时间</h4>
+                <div class="bars" id="avgWaitBars"></div>
+              </div>
+              <div class="bar-card">
+                <h4>最大等待时间</h4>
+                <div class="bars" id="maxWaitBars"></div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table compare-table" id="compareSummaryTable"></table>
+            </div>
+
+            <div class="per-process-heading">
+              <h3>逐进程等待时间</h3>
+              <p>每行绿色单元格是该进程在四种方案中的最小等待时间。</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compare-table" id="comparePerProcessTable"></table>
+            </div>
+
+            <div class="insight" id="compareInsight"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section method-section" id="method">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Method & evidence</p>
+            <h2>规则、指标与证据</h2>
+          </div>
+          <p class="section-intro">
+            程序只负责执行规则；结论需要由实验证据支持。以下内容与仓库中的报告、人工推演和模型交互记录相互对应。
+          </p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card">
+            <span class="method-number">01</span>
+            <h3>单 CPU 离散时间模型</h3>
+            <p>每个进程只有一段 CPU 执行时间；不考虑 I/O 与切换开销；到达时间是非负整数，执行时间和 RR 时间片是正整数。</p>
+          </article>
+          <article class="method-card">
+            <span class="method-number">02</span>
+            <h3>平局与事件顺序</h3>
+            <p>FCFS 同到达按输入顺序；SJF 同执行时间按到达时间再按输入顺序；RR 在时间片到期与新进程到达同刻时，先接纳新进程再让当前进程回队尾。</p>
+          </article>
+          <article class="method-card">
+            <span class="method-number">03</span>
+            <h3>逐进程指标</h3>
+            <p>首次运行、完成、响应、周转、等待时间；程序同时给出平均等待与最大等待，避免只看一个平均值。</p>
+          </article>
+          <article class="method-card">
+            <span class="method-number">04</span>
+            <h3>有限案例 ≠ 普遍最优</h3>
+            <p>“指标取舍反例”案例中，SJF 的平均等待时间更低，但长进程 P1 的等待时间反而更长；结论必须说明适用条件。</p>
+          </article>
+        </div>
+
+        <div class="evidence-strip">
+          <div>
+            <span class="evidence-label">人工推演</span>
+            <a href="docs/人工推演.md">同时到达案例 FCFS 完整手算</a>
+          </div>
+          <div>
+            <span class="evidence-label">指标取舍</span>
+            <a href="docs/指标取舍案例.md">平均值更好 ≠ 每个进程更好</a>
+          </div>
+          <div>
+            <span class="evidence-label">独立核对</span>
+            <a href="docs/实验报告.md">JavaScript 内核与 Python 参考实现</a>
+          </div>
+          <div>
+            <span class="evidence-label">复现</span>
+            <a href="README.md">本地运行、测试与部署说明</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <strong>OS Scheduling Lab</strong>
+        <p>操作系统原理课内实践 · 题目一：进程调度策略的比较与验证</p>
+      </div>
+      <p class="footer-note">单 CPU 离散时间模型 · 无 I/O · 无切换开销 · 3—6 个进程</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

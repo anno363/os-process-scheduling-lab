@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "rules": {
+    "model": "单 CPU 离散时间模型；无 I/O；无切换开销；每个进程只有一段 CPU 执行时间。",
+    "arrival": "非负整数",
+    "burst": "正整数",
+    "quantum": "正整数",
+    "processCount": "每例 3 至 6 个进程",
+    "fcfsTie": "到达时间相同，按输入顺序。",
+    "sjfTie": "执行时间相同，按到达时间；仍相同，按输入顺序。",
+    "rrEventOrder": "时间片到期与新进程到达同刻发生时，先接纳新到达进程，再把当前进程放回队尾；当前进程若恰好完成，则不再放回。"
+  },
+  "cases": [
+    {
+      "id": "simultaneous",
+      "name": "同时到达",
+      "category": "三类基础负载",
+      "description": "所有进程在 0 时刻到达，服务时间差异明显；用于观察不同调度次序对短进程与长进程的影响。",
+      "focus": "到达顺序与平局规则；短作业优先的收益；RR 的响应与切换开销。",
+      "rrQuanta": [2, 3],
+      "processes": [
+        { "id": "P1", "arrival": 0, "burst": 5 },
+        { "id": "P2", "arrival": 0, "burst": 3 },
+        { "id": "P3", "arrival": 0, "burst": 8 },
+        { "id": "P4", "arrival": 0, "burst": 2 }
+      ]
+    },
+    {
+      "id": "mixed",
+      "name": "长短任务混合",
+      "category": "三类基础负载",
+      "description": "长、中、短任务交错到达，包含执行时间为 1 的短任务；用于检验 SJF 的短作业优先效果与长任务饥饿风险。",
+      "focus": "SJF 对短任务等待时间的改善；长任务可能被反复推迟；平均值与个体体验的差异。",
+      "rrQuanta": [2, 3],
+      "processes": [
+        { "id": "P1", "arrival": 0, "burst": 8 },
+        { "id": "P2", "arrival": 0, "burst": 2 },
+        { "id": "P3", "arrival": 1, "burst": 6 },
+        { "id": "P4", "arrival": 2, "burst": 1 },
+        { "id": "P5", "arrival": 3, "burst": 4 }
+      ]
+    },
+    {
+      "id": "staggered",
+      "name": "任务错时到达",
+      "category": "三类基础负载",
+      "description": "进程在不同时刻陆续到达，存在 CPU 空闲区间；用于观察到达时间变化如何改变调度顺序和完成时间。",
+      "focus": "CPU 空闲与后续到达；FCFS 对早到长任务的保护；RR 对后到短任务的响应。",
+      "rrQuanta": [2, 3],
+      "processes": [
+        { "id": "P1", "arrival": 0, "burst": 2 },
+        { "id": "P2", "arrival": 3, "burst": 7 },
+        { "id": "P3", "arrival": 5, "burst": 3 },
+        { "id": "P4", "arrival": 9, "burst": 2 },
+        { "id": "P5", "arrival": 12, "burst": 5 }
+      ]
+    },
+    {
+      "id": "tradeoff",
+      "name": "指标取舍反例",
+      "category": "指标取舍",
+      "description": "三个同时到达的进程。SJF/短作业优先会改善平均等待时间，但长进程 P1 的等待时间会变差；用于反驳“平均值更好等于每个进程都更好”。",
+      "focus": "平均等待与最大等待；长任务的等待；指标改善的成立条件。",
+      "rrQuanta": [1, 2],
+      "processes": [
+        { "id": "P1", "arrival": 0, "burst": 10 },
+        { "id": "P2", "arrival": 0, "burst": 1 },
+        { "id": "P3", "arrival": 0, "burst": 2 }
+      ]
+    }
+  ]
+}
