@@ -4,6 +4,10 @@
 
 一个零依赖的单页 Web 实验台，用于对照 **FCFS、非抢占 SJF 和 RR** 三种 CPU 调度策略。页面支持修改进程表、切换算法与时间片、查看甘特图式时间轨迹与逐进程指标，并用同一组输入比较四种方案。
 
+- **在线演示**：<https://anno363.github.io/os-process-scheduling-lab/>
+- **GitHub 仓库**：<https://github.com/anno363/os-process-scheduling-lab>
+- **当前提交**：`3c0335ea7b70668b95803f6dbe11d0b209d08d73`
+
 ![实验台界面](docs/screenshot-demo.png)
 
 - 实验台入口：[`index.html`](index.html)
@@ -244,10 +248,10 @@ git push -u origin main
 2. Source 选择 **Deploy from a branch**，分支选 `main`，目录选 `/ (root)`。
 3. 保存后等待 GitHub Pages 构建完成。
 
-页面是纯静态的，不需要构建步骤。部署后的地址通常是：
+页面是纯静态的，不需要构建步骤。当前仓库的部署地址为：
 
 ```text
-https://<github-username>.github.io/os-process-scheduling-lab/
+https://anno363.github.io/os-process-scheduling-lab/
 ```
 
 如果把仓库改名，请同步更新本节与页面中的仓库信息。
