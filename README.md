@@ -10,7 +10,7 @@
 ![实验台界面](docs/screenshot-demo.png)
 
 - 实验台入口：[`index.html`](index.html)
-- 实验报告：[`docs/实验报告.md`](docs/实验报告.md)
+- 实验报告：[`docs/实验报告.md`](docs/实验报告.md)（另附 [`Word 版`](docs/实验报告.docx) 与 [`PDF 版`](docs/实验报告.pdf)）
 - 演示幻灯片：[`docs/演示幻灯片.pptx`](docs/演示幻灯片.pptx)
 - 演示讲稿：[`docs/演示讲稿.md`](docs/演示讲稿.md)
 - 人工推演：[`docs/人工推演.md`](docs/人工推演.md)
@@ -199,9 +199,12 @@ os-scheduling-lab/
 ├── scripts/
 │   ├── reference.py            # 独立参考实现
 │   ├── verify_all.js           # Node 交叉核对与边界测试
+│   ├── make_report_docx.py     # 报告 Word 生成脚本（需 python-docx）
 │   └── make_presentation.py    # 可选的幻灯片生成脚本（需 python-pptx）
 ├── docs/
 │   ├── 实验报告.md
+│   ├── 实验报告.docx
+│   ├── 实验报告.pdf
 │   ├── 人工推演.md
 │   ├── 指标取舍案例.md
 │   ├── 模型交互记录.md
